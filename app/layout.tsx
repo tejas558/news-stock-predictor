@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 };
 
 // Apply the saved theme before first paint to avoid a flash of the wrong mode.
-const themeScript = `(function(){try{var t=localStorage.getItem('nsp-theme');document.documentElement.setAttribute('data-theme', t==='basic'?'basic':'fancy');}catch(e){document.documentElement.setAttribute('data-theme','fancy');}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('nsp-theme');document.documentElement.setAttribute('data-theme', t==='fancy'?'fancy':'basic');}catch(e){document.documentElement.setAttribute('data-theme','basic');}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="fancy">
+    <html lang="en" data-theme="basic">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

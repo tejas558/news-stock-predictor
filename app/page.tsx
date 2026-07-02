@@ -56,12 +56,12 @@ export default function Home() {
   const [movements, setMovements] = useState<Movement[] | null>(null);
   const [movementsLoading, setMovementsLoading] = useState(true);
 
-  const [mode, setMode] = useState<"fancy" | "basic">("fancy");
+  const [mode, setMode] = useState<"fancy" | "basic">("basic");
 
   // Pick up the theme the inline script already applied, then keep them in sync.
   useEffect(() => {
     const current = document.documentElement.getAttribute("data-theme");
-    if (current === "basic") setMode("basic");
+    setMode(current === "fancy" ? "fancy" : "basic");
   }, []);
 
   function changeMode(next: "fancy" | "basic") {
