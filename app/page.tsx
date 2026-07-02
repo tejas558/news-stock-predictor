@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Headline = {
   title: string;
@@ -11,9 +11,11 @@ type Headline = {
   label: "positive" | "negative" | "neutral";
 };
 
+type Prediction = "INCREASE" | "DECREASE" | "NEUTRAL";
+
 type Result = {
   company: string;
-  prediction: "INCREASE" | "DECREASE" | "NEUTRAL";
+  prediction: Prediction;
   confidence: number;
   avgScore: number;
   analyzed: number;
@@ -24,19 +26,54 @@ type Result = {
   generatedAt: string;
 };
 
-const ARROWS: Record<Result["prediction"], string> = {
+type Movement = {
+  symbol: string;
+  name: string;
+  prediction: Prediction;
+  confidence: number;
+  avgScore: number;
+  analyzed: number;
+};
+
+const ARROWS: Record<Prediction, string> = {
   INCREASE: "↑ INCREASE",
   DECREASE: "↓ DECREASE",
   NEUTRAL: "→ NEUTRAL",
 };
 
-const EXAMPLES = ["Apple", "Tesla", "NVIDIA", "Amazon"];
+const GLYPH: Record<Prediction, string> = {
+  INCREASE: "↑",
+  DECREASE: "↓",
+  NEUTRAL: "→",
+};
 
 export default function Home() {
   const [company, setCompany] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+
+  const [movements, setMovements] = useState<Movement[] | null>(null);
+  const [movementsLoading, setMovementsLoading] = useState(true);
+
+  // Load today's predicted movements on first render.
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/today");
+        const data = await res.json();
+        if (active) setMovements(data.movements ?? []);
+      } catch {
+        if (active) setMovements([]);
+      } finally {
+        if (active) setMovementsLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function predict(name: string) {
     const q = name.trim();
@@ -60,13 +97,20 @@ export default function Home() {
     }
   }
 
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
   return (
     <main className="wrap">
       <div className="hero">
         <span className="badge">Sentiment-driven forecast</span>
         <h1>News Stock Predictor</h1>
         <p className="subtitle">
-          Enter a company or ticker. We scrape the latest news headlines, score their
+          Enter a stock ticker or company. We scrape the latest news headlines, score their
           sentiment, and predict whether the stock should move up or down.
         </p>
       </div>
@@ -80,31 +124,15 @@ export default function Home() {
       >
         <input
           type="text"
-          placeholder="e.g. Apple, Tesla, NVDA…"
+          placeholder="Enter a stock ticker… e.g. AAPL, TSLA, NVDA"
           value={company}
           onChange={(e) => setCompany(e.target.value)}
-          aria-label="Company name or ticker"
+          aria-label="Stock ticker or company name"
         />
         <button type="submit" disabled={loading}>
           {loading ? <span className="spinner" /> : "Predict"}
         </button>
       </form>
-
-      <div className="examples">
-        <span>Try:</span>
-        {EXAMPLES.map((ex) => (
-          <span
-            key={ex}
-            className="chip"
-            onClick={() => {
-              setCompany(ex);
-              predict(ex);
-            }}
-          >
-            {ex}
-          </span>
-        ))}
-      </div>
 
       {error && <div className="error">{error}</div>}
 
@@ -162,14 +190,52 @@ export default function Home() {
               </a>
             ))}
           </div>
-
-          <p className="disclaimer">
-            ⚠️ For educational and demonstration purposes only. Sentiment analysis of news
-            headlines is <strong>not</strong> financial advice and does not reliably predict
-            market movements. Do not make investment decisions based on this tool.
-          </p>
         </div>
       )}
+
+      <section className="today">
+        <div className="today-head">
+          <h2>Today&apos;s predicted movements</h2>
+          <span className="today-date">{today}</span>
+        </div>
+
+        {movementsLoading ? (
+          <div className="today-loading">
+            <span className="spinner dark" /> Scraping the latest headlines…
+          </div>
+        ) : movements && movements.length > 0 ? (
+          <div className="movements">
+            {movements.map((m) => (
+              <button
+                key={m.symbol}
+                className="movement"
+                onClick={() => {
+                  setCompany(m.name);
+                  predict(m.name);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                title={`See full analysis for ${m.name}`}
+              >
+                <div className="m-top">
+                  <span className="m-symbol">{m.symbol}</span>
+                  <span className={`m-glyph ${m.prediction}`}>{GLYPH[m.prediction]}</span>
+                </div>
+                <div className="m-name">{m.name}</div>
+                <div className={`m-pred ${m.prediction}`}>{m.prediction}</div>
+                <div className="m-conf">{m.confidence}% confidence</div>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="today-loading">Couldn&apos;t load today&apos;s movements. Try refreshing.</div>
+        )}
+      </section>
+
+      <p className="disclaimer">
+        ⚠️ For educational and demonstration purposes only. Sentiment analysis of news
+        headlines is <strong>not</strong> financial advice and does not reliably predict
+        market movements. Do not make investment decisions based on this tool.
+      </p>
 
       <footer>
         Built with Next.js · News via Google News RSS · Sentiment via AFINN
