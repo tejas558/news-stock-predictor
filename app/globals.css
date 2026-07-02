@@ -1,4 +1,6 @@
-:root {
+/* Fancy mode (default) */
+:root,
+[data-theme="fancy"] {
   --bg: #0a0e1a;
   --bg-card: #121829;
   --bg-elevated: #1a2236;
@@ -6,9 +8,35 @@
   --text: #e8ecf5;
   --text-dim: #94a0bd;
   --accent: #6366f1;
+  --accent-fg: #ffffff;
   --green: #22c55e;
   --red: #ef4444;
   --amber: #f59e0b;
+  --page-bg: radial-gradient(1200px 600px at 50% -10%, #1a2138 0%, var(--bg) 55%);
+  --h1-fill: linear-gradient(180deg, #fff, #b9c2dd);
+  --badge-bg: rgba(99, 102, 241, 0.12);
+  --badge-border: rgba(99, 102, 241, 0.3);
+  --shadow: none;
+}
+
+/* Basic mode — plain, off-white, easy on the eyes */
+[data-theme="basic"] {
+  --bg: #f6f5f2;
+  --bg-card: #ffffff;
+  --bg-elevated: #f0efeb;
+  --border: #e3e1db;
+  --text: #17171a;
+  --text-dim: #6a6a70;
+  --accent: #17171a;
+  --accent-fg: #ffffff;
+  --green: #15803d;
+  --red: #b91c1c;
+  --amber: #b45309;
+  --page-bg: #f6f5f2;
+  --h1-fill: none;
+  --badge-bg: #f0efeb;
+  --badge-border: #e3e1db;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 * {
@@ -18,17 +46,57 @@
 }
 
 body {
-  background: radial-gradient(1200px 600px at 50% -10%, #1a2138 0%, var(--bg) 55%);
+  background: var(--page-bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  transition: background 0.2s, color 0.2s;
 }
 
 .wrap {
   max-width: 760px;
   margin: 0 auto;
-  padding: 64px 20px 80px;
+  padding: 28px 20px 80px;
+}
+
+/* Basic mode: solid heading (gradient text-clip would render invisible) */
+[data-theme="basic"] h1 {
+  background: none;
+  -webkit-text-fill-color: var(--text);
+}
+
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+}
+
+.mode-select {
+  display: inline-flex;
+  gap: 3px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+.mode-select button {
+  background: transparent;
+  color: var(--text-dim);
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.mode-select button:hover:not(.active) {
+  color: var(--text);
+}
+.mode-select button.active {
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 
 .hero {
@@ -42,8 +110,8 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
   padding: 6px 12px;
   border-radius: 999px;
   margin-bottom: 20px;
@@ -54,7 +122,8 @@ h1 {
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.02em;
-  background: linear-gradient(180deg, #fff, #b9c2dd);
+  color: var(--text);
+  background: var(--h1-fill);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -162,6 +231,7 @@ button:disabled {
   border-radius: 18px;
   padding: 28px;
   text-align: center;
+  box-shadow: var(--shadow);
 }
 .verdict .company {
   color: var(--text-dim);
@@ -304,6 +374,7 @@ button:disabled {
   cursor: pointer;
   color: var(--text);
   font: inherit;
+  box-shadow: var(--shadow);
   transition: border-color 0.15s, transform 0.1s, background 0.15s;
 }
 .movement:hover {

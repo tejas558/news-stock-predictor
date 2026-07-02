@@ -56,6 +56,24 @@ export default function Home() {
   const [movements, setMovements] = useState<Movement[] | null>(null);
   const [movementsLoading, setMovementsLoading] = useState(true);
 
+  const [mode, setMode] = useState<"fancy" | "basic">("fancy");
+
+  // Pick up the theme the inline script already applied, then keep them in sync.
+  useEffect(() => {
+    const current = document.documentElement.getAttribute("data-theme");
+    if (current === "basic") setMode("basic");
+  }, []);
+
+  function changeMode(next: "fancy" | "basic") {
+    setMode(next);
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("nsp-theme", next);
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+
   // Load today's predicted movements on first render.
   useEffect(() => {
     let active = true;
@@ -106,6 +124,25 @@ export default function Home() {
 
   return (
     <main className="wrap">
+      <div className="topbar">
+        <div className="mode-select" role="group" aria-label="Theme mode">
+          <button
+            type="button"
+            className={mode === "basic" ? "active" : ""}
+            onClick={() => changeMode("basic")}
+          >
+            Basic
+          </button>
+          <button
+            type="button"
+            className={mode === "fancy" ? "active" : ""}
+            onClick={() => changeMode("fancy")}
+          >
+            Fancy
+          </button>
+        </div>
+      </div>
+
       <div className="hero">
         <span className="badge">Sentiment-driven forecast</span>
         <h1>News Stock Predictor</h1>

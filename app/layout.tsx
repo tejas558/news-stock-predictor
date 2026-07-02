@@ -7,9 +7,15 @@ export const metadata: Metadata = {
     "Scrapes recent news headlines about a company and predicts stock direction from sentiment.",
 };
 
+// Apply the saved theme before first paint to avoid a flash of the wrong mode.
+const themeScript = `(function(){try{var t=localStorage.getItem('nsp-theme');document.documentElement.setAttribute('data-theme', t==='basic'?'basic':'fancy');}catch(e){document.documentElement.setAttribute('data-theme','fancy');}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="fancy">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );
